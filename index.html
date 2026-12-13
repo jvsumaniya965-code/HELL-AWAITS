@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HELL AWAITS — Free Fire Tournament</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #06070c;
+      --bg-card: rgba(16, 20, 34, 0.9);
+      --fire-orange: #ff5e00;
+      --fire-gold: #ffb703;
+      --fire-red: #ff1e42;
+      --neon-cyan: #00f5d4;
+      --yt-red: #ff0033;
+      --wa-green: #25d366;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Animated Arena Background */
+    .bg-arena {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background:
+        radial-gradient(circle at 20% 18%, rgba(255, 94, 0, 0.26), transparent 44%),
+        radial-gradient(circle at 80% 22%, rgba(255, 30, 66, 0.24), transparent 46%),
+        radial-gradient(circle at 50% 85%, rgba(0, 245, 212, 0.11), transparent 48%),
+        linear-gradient(180deg, #06070c 0%, #0b0e1a 55%, #05060a 100%);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.6s ease;
+    }
+
+    /* Pop-up backdrop layer triggered while scrolling */
+    .bg-popup-theme {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.86);
+      background:
+        radial-gradient(circle at 50% 42%, rgba(255, 94, 0, 0.22), transparent 55%),
+        radial-gradient(circle at 15% 75%, rgba(255, 30, 66, 0.18), transparent 45%),
+        radial-gradient(circle at 85% 70%, rgba(255, 183, 3, 0.14), transparent 45%);
+      transition: opacity 0.65s ease, transform 0.75s cubic-bezier(0.17, 0.89, 0.32, 1.25);
+    }
+
+    body.scrolled-popup .bg-popup-theme {
+      opacity: 1;
+      transform: scale(1.04);
+    }
+
+    body.scrolled-popup .bg-arena {
+      filter: brightness(1.08) contrast(1.05);
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: radial-gradient(circle at center, black 35%, transparent 92%);
+      animation: gridShift 22s linear infinite;
+    }
+
+    @keyframes gridShift {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(46px, 46px); }
+    }
+
+    /* Floating Embers */
+    .embers {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      overflow: hidden;
+    }
+
+    .ember {
+      position: absolute;
+      bottom: -24px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff3b0, var(--fire-gold), var(--fire-orange), transparent);
+      box-shadow: 0 0 14px var(--fire-orange);
+      animation: rise linear infinite;
+      opacity: 0;
+    }
+
+    @keyframes rise {
+      0% { transform: translateY(0) translateX(0) scale(0.65); opacity: 0; }
+      15% { opacity: 0.95; }
+      85% { opacity: 0.6; }
+      100% { transform: translateY(-108vh) translateX(38px) scale(1.25); opacity: 0; }
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(6, 7, 12, 0.82);
+      border-bottom: 1px solid rgba(255, 94, 0, 0.24);
+    }
+
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .brand-logo-box {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      padding: 2px;
+      background: linear-gradient(135deg, var(--fire-gold), var(--fire-red), var(--fire-orange));
+      box-shadow: 0 0 18px rgba(255, 94, 0, 0.5);
+      flex-shrink: 0;
+    }
+
+    .brand-logo-box img {
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 1.55rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #fff, var(--fire-gold), var(--fire-red));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--neon-cyan);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      display: block;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.98rem;
+      transition: color 0.25s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--fire-gold);
+    }
+
+    /* Top Profile / Logo Section */
+    .profile-hero {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 46px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 15px;
+      border-radius: 999px;
+      background: rgba(255, 94, 0, 0.16);
+      border: 1px solid rgba(255, 183, 3, 0.5);
+      color: var(--fire-gold);
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      margin-bottom: 22px;
+      animation: pulseGlow 2.2s infinite ease-in-out;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ff2a4b;
+      box-shadow: 0 0 12px #ff2a4b;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 rgba(255, 94, 0, 0); }
+      50% { box-shadow: 0 0 24px rgba(255, 94, 0, 0.42); }
+    }
+
+    .profile-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 280px;
+      height: 280px;
+      margin-bottom: 18px;
+    }
+
+    .ring-outer {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px dashed rgba(255, 183, 3, 0.5);
+      animation: spinSlow 20s linear infinite;
+    }
+
+    .ring-inner {
+      position: absolute;
+      inset: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 30, 66, 0.45);
+      animation: spinReverse 13s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    .profile-logo-card {
+      position: relative;
+      z-index: 2;
+      width: 196px;
+      height: 196px;
+      border-radius: 26px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 183, 3, 0.8);
+      box-shadow: 0 18px 46px rgba(255, 94, 0, 0.5);
+      animation: floatLogo 3.6s ease-in-out infinite;
+      background: #0d101b;
+    }
+
+    .profile-logo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-10px) scale(1.03); }
+    }
+
+    .main-brand-heading {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      background: linear-gradient(90deg, #fff, var(--fire-gold), var(--fire-orange), var(--fire-red));
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: textShine 4s linear infinite;
+    }
+
+    @keyframes textShine {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+
+    .app-name-slot {
+      margin-top: 8px;
+      font-size: 1.05rem;
+      color: var(--neon-cyan);
+      letter-spacing: 1px;
+      font-weight: 700;
+    }
+
+    .hero-subtext {
+      max-width: 620px;
+      margin-top: 10px;
+      color: var(--text-muted);
+      font-size: 1.08rem;
+      line-height: 1.6;
+    }
+
+    /* Sections & Pop-up Scroll Animation */
+    section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 36px 20px;
+    }
+
+    .popup-reveal {
+      opacity: 0;
+      transform: translateY(36px) scale(0.92);
+      transition:
+        opacity 0.6s ease,
+        transform 0.7s cubic-bezier(0.17, 0.89, 0.32, 1.24);
+    }
+
+    .popup-reveal.popped {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .section-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 700;
+      margin-bottom: 18px;
+      text-transform: uppercase;
+    }
+
+    .section-title span {
+      color: var(--fire-orange);
+    }
+
+    /* WhatsApp Channel & App Application Side-by-Side Row */
+    .action-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(240px, 1fr));
+      gap: 20px;
+    }
+
+    .action-card {
+      position: relative;
+      overflow: hidden;
+      text-decoration: none;
+      border-radius: 18px;
+      padding: 24px;
+      min-height: 165px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.32s cubic-bezier(0.17, 0.89, 0.32, 1.25), box-shadow 0.32s ease, border-color 0.32s ease;
+    }
+
+    .action-card::before {
+      content: "";
+      position: absolute;
+      top: -55%;
+      left: -75%;
+      width: 50%;
+      height: 210%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+      transform: rotate(24deg);
+      transition: left 0.65s ease;
+    }
+
+    .action-card:hover::before {
+      left: 135%;
+    }
+
+    .action-card:hover {
+      transform: translateY(-7px) scale(1.02);
+    }
+
+    .wa-card {
+      background: linear-gradient(135deg, rgba(37, 211, 102, 0.24), rgba(0, 245, 212, 0.12)), rgba(15, 20, 36, 0.94);
+      border: 2px solid rgba(37, 211, 102, 0.7);
+      box-shadow: 0 14px 34px rgba(37, 211, 102, 0.2);
+    }
+
+    .wa-card:hover {
+      border-color: #4ade80;
+      box-shadow: 0 20px 44px rgba(37, 211, 102, 0.38);
+    }
+
+    .app-card {
+      background: linear-gradient(135deg, rgba(255, 94, 0, 0.28), rgba(255, 30, 66, 0.2)), rgba(15, 20, 36, 0.94);
+      border: 2px solid rgba(255, 183, 3, 0.72);
+      box-shadow: 0 14px 34px rgba(255, 94, 0, 0.26);
+    }
+
+    .app-card:hover {
+      border-color: var(--fire-gold);
+      box-shadow: 0 20px 44px rgba(255, 94, 0, 0.44);
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    .card-heading {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: clamp(1.6rem, 2.8vw, 2.15rem);
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .card-sub {
+      color: #e2e8f0;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .card-link-label {
+      font-weight: 700;
+      font-size: 0.96rem;
+      letter-spacing: 1px;
+      color: var(--fire-gold);
+    }
+
+    .wa-card .card-link-label {
+      color: #4ade80;
+    }
+
+    /* YouTube Channel Section */
+    .yt-box {
+      background: linear-gradient(145deg, rgba(28, 16, 26, 0.94), rgba(11, 14, 25, 0.96));
+      border: 2px solid rgba(255, 0, 51, 0.55);
+      border-radius: 20px;
+      padding: 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      box-shadow: 0 14px 36px rgba(255, 0, 51, 0.18);
+      transition: transform 0.35s cubic-bezier(0.17, 0.89, 0.32, 1.25), box-shadow 0.35s ease;
+    }
+
+    .yt-box:hover {
+      transform: translateY(-5px) scale(1.01);
+      box-shadow: 0 20px 46px rgba(255, 0, 51, 0.32);
+    }
+
+    .yt-info h3 {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.65rem;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .yt-info p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 620px;
+      line-height: 1.5;
+    }
+
+    .yt-btn {
+      text-decoration: none;
+      background: linear-gradient(90deg, #ff0033, #ff5e00);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 13px 24px;
+      border-radius: 12px;
+      letter-spacing: 0.8px;
+      box-shadow: 0 10px 24px rgba(255, 0, 51, 0.35);
+      transition: transform 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .yt-btn:hover {
+      transform: translateY(-3px);
+    }
+
+    /* Photos Showcase Grid */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .photo-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: transform 0.35s cubic-bezier(0.17, 0.89, 0.32, 1.25), border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .photo-card:hover {
+      transform: translateY(-7px) scale(1.015);
+      border-color: var(--fire-gold);
+      box-shadow: 0 18px 36px rgba(255, 94, 0, 0.25);
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 235px;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.45s ease;
+    }
+
+    .photo-card:hover img {
+      transform: scale(1.05);
+    }
+
+    .photo-caption {
+      padding: 14px 18px;
+      font-weight: 700;
+      color: var(--fire-gold);
+      font-size: 1.08rem;
+    }
+
+    /* Footer & Build By Credit */
+    footer {
+      margin-top: 28px;
+      background: rgba(7, 9, 16, 0.96);
+      border-top: 1px solid rgba(255, 94, 0, 0.25);
+      padding: 36px 20px 28px;
+    }
+
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .build-by-box {
+      padding: 18px 22px;
+      border-radius: 16px;
+      background: linear-gradient(90deg, rgba(255, 94, 0, 0.14), rgba(255, 0, 51, 0.16), rgba(255, 183, 3, 0.14));
+      border: 1px solid rgba(255, 183, 3, 0.42);
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: clamp(1.05rem, 2.3vw, 1.4rem);
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: #fff;
+      margin-bottom: 16px;
+      animation: pulseGlow 2.8s infinite ease-in-out;
+    }
+
+    .build-by-box span {
+      color: var(--fire-gold);
+    }
+
+    .footer-copy {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 760px) {
+      .action-row,
+      .photo-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-arena" id="bgArena"></div>
+  <div class="bg-popup-theme"></div>
+  <div class="grid-overlay"></div>
+  <div class="embers" id="embers"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="nav-inner">
+      <a href="#" class="brand">
+        <div class="brand-logo-box">
+          <img src="free frie (4).png" alt="HELL AWAITS Logo" />
+        </div>
+        <div>
+          <span class="brand-title">HELL AWAITS</span>
+          <span class="brand-sub">FREE FIRE TOURNAMENT</span>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#connect-section">WhatsApp & App</a>
+        <a href="#youtube-section">YouTube Channel</a>
+        <a href="#photos-section">Photos</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Top Profile / Logo Section -->
+    <section class="profile-hero">
+      <div class="live-pill">
+        <span class="dot"></span>
+        HELL AWAITS — OFFICIAL TOURNAMENT PROFILE
+      </div>
+
+      <div class="profile-stage">
+        <div class="ring-outer"></div>
+        <div class="ring-inner"></div>
+        <div class="profile-logo-card">
+          <img src="free frie (4).png" alt="HELL AWAITS Tournament Logo" />
+        </div>
+      </div>
+
+      <h1 class="main-brand-heading">HELL AWAITS</h1>
+      <div class="app-name-slot">Tournament App Name: (Ready to update later)</div>
+      <p class="hero-subtext">
+        <strong>HELL AWAITS</strong> Free Fire Tournament Portal — scroll down to reveal the WhatsApp Channel, App Application, and YouTube Channel sections with smooth animations.
+      </p>
+    </section>
+
+    <!-- 2. WhatsApp Channel & App Application Side-by-Side -->
+    <section id="connect-section" class="popup-reveal">
+      <h2 class="section-title">HELL AWAITS <span>WHATSAPP & APP</span></h2>
+
+      <div class="action-row">
+        <!-- WhatsApp Channel Option -->
+        <a href="https://whatsapp.com/channel/0029VbET0j94IBhD4vaoej3J" target="_blank" rel="noopener noreferrer" class="action-card wa-card">
+          <div>
+            <span class="card-tag">WHATSAPP CHANNEL</span>
+            <h3 class="card-heading">WhatsApp Channel</h3>
+            <p class="card-sub">Join the HELL AWAITS WhatsApp Channel for room IDs, match schedules, and tournament updates.</p>
+          </div>
+          <div class="card-link-label">JOIN WHATSAPP CHANNEL →</div>
+        </a>
+
+        <!-- App Application Option -->
+        <a href="#app-apk-link" onclick="handleAppClick(event)" class="action-card app-card">
+          <div>
+            <span class="card-tag">APP APPLICATION</span>
+            <h3 class="card-heading">App Application</h3>
+            <p class="card-sub">Open or download the HELL AWAITS Tournament Application (set app name later) from here.</p>
+          </div>
+          <div class="card-link-label">OPEN / DOWNLOAD APP →</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- 3. YouTube Channel Section -->
+    <section id="youtube-section" class="popup-reveal">
+      <h2 class="section-title">HELL AWAITS <span>YOUTUBE CHANNEL</span></h2>
+
+      <div class="yt-box">
+        <div class="yt-info">
+          <span class="card-tag" style="background: rgba(255,0,51,0.2); color: #ff758f;">OFFICIAL YOUTUBE CHANNEL</span>
+          <h3>YouTube Channel — HELL AWAITS</h3>
+          <p>
+            Subscribe to our YouTube channel for live matches, highlights, and the latest tournament updates.
+          </p>
+        </div>
+        <a href="https://www.youtube.com/@opvishal-lol" target="_blank" rel="noopener noreferrer" class="yt-btn">
+          Watch YouTube Channel →
+        </a>
+      </div>
+    </section>
+
+    <!-- 4. Free Fire Photos Section -->
+    <section id="photos-section" class="popup-reveal">
+      <h2 class="section-title">HELL AWAITS <span>FREE FIRE PHOTOS</span></h2>
+
+      <div class="photo-grid">
+        <div class="photo-card">
+          <img src="free frie (4).png" alt="HELL AWAITS Logo & Poster" />
+          <div class="photo-caption">HELL AWAITS — Logo & Tournament Poster</div>
+        </div>
+
+        <div class="photo-card">
+          <img src="free frie (3).png" alt="HELL AWAITS Free Fire Battle" />
+          <div class="photo-caption">HELL AWAITS — Free Fire Match Action</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 5. Footer with Required Credit -->
+  <footer>
+    <div class="footer-inner">
+      <div class="build-by-box">
+        Build By <span>OpVishaL</span> ( YT :- <span>@opvishal-lol</span> )
+      </div>
+      <div class="footer-copy">
+        © <span id="year"></span> HELL AWAITS Free Fire Tournament
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Floating fire embers
+    const embersContainer = document.getElementById('embers');
+    for (let i = 0; i < 24; i++) {
+      const ember = document.createElement('span');
+      ember.className = 'ember';
+      ember.style.left = Math.random() * 100 + '%';
+      const size = (4 + Math.random() * 6) + 'px';
+      ember.style.width = size;
+      ember.style.height = size;
+      ember.style.animationDuration = (6 + Math.random() * 8) + 's';
+      ember.style.animationDelay = (Math.random() * 7) + 's';
+      embersContainer.appendChild(ember);
+    }
+
+    // Pop-up sections and background theme on scroll
+    const popupEls = document.querySelectorAll('.popup-reveal');
+    const bgArena = document.getElementById('bgArena');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('popped');
+        }
+      });
+    }, { threshold: 0.14 });
+
+    popupEls.forEach((el) => observer.observe(el));
+
+    window.addEventListener('scroll', () => {
+      const scrollY = window.scrollY;
+      if (scrollY > 70) {
+        document.body.classList.add('scrolled-popup');
+      } else {
+        document.body.classList.remove('scrolled-popup');
+      }
+      bgArena.style.transform = `translateY(${Math.min(scrollY * 0.06, 40)}px) scale(${1 + Math.min(scrollY * 0.00012, 0.06)})`;
+    }, { passive: true });
+
+    function handleAppClick(e) {
+      const href = e.currentTarget.getAttribute('href');
+      if (href === '#app-apk-link') {
+        e.preventDefault();
+        alert('Add your app application (APK) download link here.');
+      }
+    }
+  </script>
+</body>
+</html>
